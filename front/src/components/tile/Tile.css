@@ -1,36 +1,29 @@
 .tile {
-    box-sizing: border-box;
-    width: var(--tile-size);
-    height: var(--tile-size);
-    border: solid 1px rgb(128, 100, 63);
-    background-color: rgb(202, 158, 101);
     display: flex;
     align-items: center;
     justify-content: center;
+    border: solid 0.5px #4a2f14;
 }
 
-.tile.sente:active{
-    cursor: grabbing;
-}
-
-.piece{
-    width: calc(var(--tile-size) - 2px);
-    height: calc(var(--tile-size) - 2px);
+.piece {
+    width: var(--tile-size);
+    height: var(--tile-size);
+    flex-shrink: 0;
     background-repeat: no-repeat;
     background-position: center;
-
+    background-size: contain;
 }
 
-.piece.sente{
+.can-play .piece.sente {
     cursor: grab;
 }
 
-.tile.gote {
+.can-play .tile.sente:hover {
+    background-color: rgb(255 240 200 / 0.4);
 }
 
-.tile.sente img {
-}
-
-.tile::hover {
-    background-color: rgb(150, 130, 104);
+.can-play .piece.sente:active {
+    z-index: 10;
+    cursor: grabbing;
+    filter: drop-shadow(0 8px 6px rgb(58 35 12 / 0.4));
 }

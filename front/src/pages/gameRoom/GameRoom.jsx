@@ -1,7 +1,9 @@
 import {React, useEffect, useState} from 'react';
-import './GameRoom.css'
 import { useLocation, useParams } from 'react-router-dom';
+import { LoaderCircle } from 'lucide-react';
 import ShogiBoard from '../../components/shogiboard/ShogiBoard';
+import { FallingPetals, SakuraBranch } from 'components/sakura/Sakura';
+import { Card, CardDescription, CardHeader, CardTitle } from 'components/ui/card';
 
 const GameRoom = ({socket}) => {
     const params = useParams();
@@ -35,12 +37,18 @@ const GameRoom = ({socket}) => {
     }, []);
 
     return (
-        <div className='game-room'>
+        <main className='flex min-h-screen items-center justify-center'>
+            <SakuraBranch className={order && 'in-game'} />
+            {start == 0 && <FallingPetals />}
             {order && <ShogiBoard socket={socket} player={order} userId={userId} />}
-            {start == 0 && <div className="waiting-overlay">
-                    <div className="waiting">Waiting</div>
-                </div>}
-        </div>
+            {start == 0 && <Card className="mx-4 w-full max-w-sm" role="status">
+                    <CardHeader className="items-center p-10 text-center">
+                        <LoaderCircle className="mb-4 h-8 w-8 animate-spin text-primary" />
+                        <CardTitle>Waiting for an opponent</CardTitle>
+                        <CardDescription className="text-base">Game {userId} is listed on the home page.</CardDescription>
+                    </CardHeader>
+                </Card>}
+        </main>
     );
 }
 
