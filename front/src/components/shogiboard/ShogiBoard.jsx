@@ -40,10 +40,10 @@ for (let i = 0; i< 9; i++){
     startPlaces.push({type: 'sente', piece: pawn, name: 'pawn', y: 2, x: i})
     startPlaces.push({type: 'gote', piece: pawnOp, name: 'pawn', y: 6, x: i})
 }
-startPlaces.push({type: 'sente', piece: bishop, name: 'bshop', x: 1 , y:1}, {type: 'gote', piece: bishopOp, x: 1 , y:7})
-startPlaces.push({type: 'sente', piece: rook, name: 'rook', x: 7 , y:1}, {type: 'gote', piece: rookOp, x: 7 , y:7})
-startPlaces.push({type: 'sente', piece: lance, name: 'lance', x: 0 , y:0}, {type: 'gote', piece: rookOp, x: 0 , y: 8})
-startPlaces.push({type: 'sente', piece: lance, name: 'lance', x: 8 , y:0}, {type: 'gote', piece: rookOp, x: 8 , y: 8})
+startPlaces.push({type: 'sente', piece: bishop, name: 'bshop', x: 1 , y:1}, {type: 'gote', piece: bishopOp, x: 7 , y:7})
+startPlaces.push({type: 'sente', piece: rook, name: 'rook', x: 7 , y:1}, {type: 'gote', piece: rookOp, x: 1 , y:7})
+startPlaces.push({type: 'sente', piece: lance, name: 'lance', x: 0 , y:0}, {type: 'gote', piece: lanceOp, x: 0 , y: 8})
+startPlaces.push({type: 'sente', piece: lance, name: 'lance', x: 8 , y:0}, {type: 'gote', piece: lanceOp, x: 8 , y: 8})
 startPlaces.push({type: 'sente', piece: knight, name: 'knight', x: 1 , y:0}, {type: 'gote', piece: knightOp, x: 1 , y: 8})
 startPlaces.push({type: 'sente', piece: knight, name: 'knight', x: 7 , y:0}, {type: 'gote', piece: knightOp, x: 7 , y: 8})
 startPlaces.push({type: 'sente', piece: silver, name: 'silver', x: 6 , y:0}, {type: 'gote', piece: silverOp, x: 6 , y: 8})
@@ -57,7 +57,8 @@ startPlaces.push({type: 'sente', piece: king, name: 'king', x: 4 , y:0}, {type: 
 export default function ShogiBoard({socket, userId, player}) {
     let board = []
     const boardRef = useRef(null)
-    const [pieces, setPieces] = useState(startPlaces);
+    const gridRef = useRef(null)
+    const [pieces, setPieces] = useState(() => startPlaces.map(piece => ({...piece})));
     const [tiles, setTiles] = useState(0)
     const [gridX, setGridX] = useState(0);
     const [gridY, setGridY] = useState(0);
@@ -69,30 +70,43 @@ export default function ShogiBoard({socket, userId, player}) {
     
 
     useEffect(() => {
-        return () =>  {
-         socket.on('game', (data) => {
-            const newPieces = opponent.play(pieces, data);
-            setPieces(newPieces)
+        if (!socket) return;
+
+        const onGame = (data) => {
+            setPieces(current => opponent.play(current, data))
             setTurn(1)
-         })
-
-
         }
+
+        socket.on('game', onGame);
+        return () => socket.off('game', onGame);
      }, []);
+
+    const getGrid = () => {
+        const rect = gridRef.current.getBoundingClientRect();
+        return {rect, size: rect.width / 9};
+    }
+
+    const getTile = (e) => {
+        const {rect, size} = getGrid();
+        return {
+            x: Math.floor((e.clientX - rect.left) / size),
+            y: 8 - Math.floor((e.clientY - rect.top) / size)
+        };
+    }
 
     const grab = (e) => {
         const element = e.target;
         if (element.classList.contains('piece') && !element.classList.contains('gote') && boardRef && turn){
-            const x = e.clientX - 50;
-            const y = e.clientY - 50;
+            const {size} = getGrid();
+            const tile = getTile(e);
            // movement.color({board: boardRef, x: gridX, y: gridY, name: e.target.getAttribute('name')})
 
-            setGridX(Math.floor((e.clientX - boardRef.current.offsetLeft)/100))
-            setGridY(Math.abs(Math.ceil((e.clientY - boardRef.current.offsetTop - 900)/100)))
+            setGridX(tile.x)
+            setGridY(tile.y)
 
             element.style.position = 'absolute';
-            element.style.left = x
-            element.style.top = y
+            element.style.left = `${e.clientX - size / 2}px`
+            element.style.top = `${e.clientY - size / 2}px`
             setActive(element);
         }
     }
@@ -115,14 +129,15 @@ export default function ShogiBoard({socket, userId, player}) {
     const movePiece = (e) => {
         const element = e.target;
         if (active && boardRef){
-            const x = e.clientX - 50;
-            const y = e.clientY - 50;
+            const {rect, size} = getGrid();
+            const x = e.clientX - size / 2;
+            const y = e.clientY - size / 2;
             active.style.position = 'absolute';
 
-            const minX = boardRef.current.offsetLeft - 15;
-            const minY = boardRef.current.offsetTop - 10;
-            const maxX = boardRef.current.offsetLeft + boardRef.current.clientWidth - 85;
-            const maxY = boardRef.current.offsetTop + boardRef.current.clientHeight - 90;
+            const minX = rect.left - size * 0.15;
+            const minY = rect.top - size * 0.1;
+            const maxX = rect.right - size * 0.85;
+            const maxY = rect.bottom - size * 0.9;
 
 
             if (x > minX && x < maxX) active.style.left = `${x}px`
@@ -133,8 +148,7 @@ export default function ShogiBoard({socket, userId, player}) {
 
     const dropPiece = (e) => {
         if (active && boardRef) {
-            const x = Math.floor((e.clientX - boardRef.current.offsetLeft)/100)
-            const y = Math.abs(Math.ceil((e.clientY - boardRef.current.offsetTop - 900)/100))
+            const {x, y} = getTile(e);
 
 
             setActive(null);
@@ -195,8 +209,8 @@ export default function ShogiBoard({socket, userId, player}) {
                 onMouseMove={e => {movePiece(e)}}
                 ref={boardRef}
             >
-                <span>{turn%2!=1 ? 'A vous de jouer' : "A l'adversaire de jouer"}</span>
-                <div className="board">{board}</div>
+                <span>{turn ? 'A vous de jouer' : "A l'adversaire de jouer"}</span>
+                <div className="board" ref={gridRef}>{board}</div>
 
             </div>
 }

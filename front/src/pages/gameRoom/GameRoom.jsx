@@ -13,21 +13,25 @@ const GameRoom = ({socket}) => {
     
     
     useEffect(() => {
-        return () =>  {
-            socket.on('join session', (res) => {
-                setStatus(res)
-            })
+        const onJoinSession = (res) => {
+            setStatus(res)
+        }
 
-            socket.on('game start', (res) => {
-                if (player == 1) {
-                    setOrder(res)
-                } else {setOrder(res == 1 ? 2 : 1);}
-                setStart(1)
-            })
+        const onGameStart = (res) => {
+            if (player == 1) {
+                setOrder(res)
+            } else {setOrder(res == 1 ? 2 : 1);}
+            setStart(1)
+        }
 
-            if (player == 2) {socket.emit('join session', params.userId.split(':')[1])}
-            else {socket.emit('join session', params.userId);}     
-        }        
+        socket.on('join session', onJoinSession);
+        socket.on('game start', onGameStart);
+        socket.emit('join session', userId);
+
+        return () => {
+            socket.off('join session', onJoinSession);
+            socket.off('game start', onGameStart);
+        }
     }, []);
 
     return (

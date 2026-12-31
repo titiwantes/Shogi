@@ -25,20 +25,26 @@ io.on('connection', (socket) => {
     console.log('a user is connected', socket);
     io.emit('sessions state', sessionsList())
 
+    socket.on('get sessions', () => {
+        socket.emit('sessions state', sessionsList())
+    })
+
     socket.on('create session', (choice, time, duration) => {
         const id = randomize('A0', 5);
-        sessions.push({user:`user:${id}`, status:0, choice: choice, time: time, duration: duration})
+        sessions.push({user:`user:${id}`, status:0, players: new Set(), choice: choice, time: time, duration: duration})
         socket.join(id);
         socket.emit('new session', id);
-        io.to(id).emit('game start', choice);
         io.emit('sessions state', sessionsList())
     })
 
     socket.on('join session', (userId) => {
         sessions.map((session) => {
             if (session.user.split(':')[1] == userId) {
-                if (session.status < 2){
-                    session.status += 1;
+                if (session.players.has(socket.id)) {
+                    socket.emit('join session', 'OK');
+                } else if (session.status < 2){
+                    session.players.add(socket.id);
+                    session.status = session.players.size;
                     socket.emit('join session', 'OK');
                     
                     socket.join(userId);

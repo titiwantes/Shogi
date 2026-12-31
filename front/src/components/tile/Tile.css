@@ -1,6 +1,7 @@
 .tile {
-    width: 98px;
-    height: 98px;
+    box-sizing: border-box;
+    width: var(--tile-size);
+    height: var(--tile-size);
     border: solid 1px rgb(128, 100, 63);
     background-color: rgb(202, 158, 101);
     display: flex;
@@ -13,8 +14,8 @@
 }
 
 .piece{
-    width: 98px;
-    height: 98px;
+    width: calc(var(--tile-size) - 2px);
+    height: calc(var(--tile-size) - 2px);
     background-repeat: no-repeat;
     background-position: center;
 
