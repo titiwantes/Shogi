@@ -1,15 +1,85 @@
-html{
-    background-color: rgb(255, 255, 255);
-    overflow: hidden;
+.game-layout {
+    --label-size: 20px;
+    --tile-size: min(96px, calc((100vh - 220px) / 9), calc((100vw - 52px) / 9));
+
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    user-select: none;
+}
+
+.board-frame {
+    display: grid;
+    grid-template-columns: auto var(--label-size);
+    grid-template-rows: var(--label-size) auto;
+    padding: 0 0 6px 6px;
+    border-radius: 4px;
+    background-color: #6b3f1d;
+    background-image: url('../../assets/wood-grain-vertical.svg');
+    box-shadow: 0 4px 0 #43250f, 0 18px 30px -10px rgb(67 37 15 / 0.6);
 }
 
 .board {
-    --tile-size: min(100px, calc((100vh - 40px) / 9), calc(100vw / 9));
-
+    grid-area: 2 / 1;
+    position: relative;
     display: grid;
     grid-template-columns: repeat(9, var(--tile-size));
     grid-template-rows: repeat(9, var(--tile-size));
-    background-color: black;
-
+    outline: 1px solid #4a2f14;
+    background-color: #d6a35f;
+    background-image: url('../../assets/wood-grain-vertical.svg');
 }
 
+.board-files,
+.board-ranks {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: #f3dcae;
+}
+
+.board-files {
+    grid-area: 1 / 1;
+    grid-template-columns: repeat(9, var(--tile-size));
+}
+
+.board-ranks {
+    grid-area: 2 / 2;
+    grid-template-rows: repeat(9, var(--tile-size));
+}
+
+.star-point {
+    position: absolute;
+    left: calc(var(--tile-size) * var(--x));
+    top: calc(var(--tile-size) * var(--y));
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #4a2f14;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+    .game-layout {
+        --tile-size: min(96px, calc((100vh - 56px) / 9), calc((100vw - 370px) / 9));
+
+        grid-template-columns: auto 280px;
+        grid-template-rows: auto 1fr auto;
+        column-gap: 24px;
+    }
+
+    .board-frame {
+        grid-area: 1 / 1 / 4 / 2;
+    }
+
+    .game-opponent {
+        grid-area: 1 / 2;
+    }
+
+    .game-you {
+        grid-area: 3 / 2;
+    }
+}

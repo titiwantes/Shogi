@@ -4,7 +4,7 @@ Two-player online shogi.
 
 ## Stack
 
-- **Front:** React 18, React Router, Socket.IO client
+- **Front:** React 18, React Router, Tailwind CSS, shadcn/ui, Socket.IO client
 - **Back:** Node.js, Socket.IO
 
 ## Run it locally

@@ -1,13 +1,49 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import '@fontsource/zen-kaku-gothic-new/latin-400.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-500.css';
+@import '@fontsource/zen-kaku-gothic-new/latin-700.css';
+@import '@fontsource/yuji-syuku/latin-400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 39 62% 83%;
+    --foreground: 25 56% 11%;
+    --card: 42 62% 95%;
+    --card-foreground: 25 56% 11%;
+    --primary: 20 50% 20%;
+    --primary-foreground: 42 70% 94%;
+    --secondary: 37 46% 80%;
+    --secondary-foreground: 25 56% 14%;
+    --muted: 39 44% 86%;
+    --muted-foreground: 25 38% 28%;
+    --accent: 350 62% 91%;
+    --accent-foreground: 25 56% 11%;
+    --turn: 350 62% 42%;
+    --turn-foreground: 0 0% 100%;
+    --border: 32 38% 66%;
+    --input: 30 34% 52%;
+    --ring: 350 55% 45%;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    background-image: url('./assets/wood-grain-horizontal.svg');
+  }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

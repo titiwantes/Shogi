@@ -1,0 +1,51 @@
+.sakura-branch {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: -1;
+    width: min(680px, 78vw);
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 6px 5px rgb(84 48 28 / 0.25));
+}
+
+.falling-petals {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.falling-petals img {
+    position: absolute;
+    top: -30px;
+    animation: petal-fall linear infinite;
+}
+
+@keyframes petal-fall {
+    0% {
+        transform: translate(0, 0) rotate(0deg) rotateY(0deg);
+    }
+    50% {
+        transform: translate(calc(var(--drift) * 0.9), 55vh) rotate(170deg) rotateY(180deg);
+    }
+    100% {
+        transform: translate(var(--drift), calc(100vh + 60px)) rotate(320deg) rotateY(360deg);
+    }
+}
+
+@media (min-width: 1024px) {
+    .sakura-branch.in-game {
+        top: 50%;
+        width: max(340px, calc((100vw - 100vh) / 2 + 210px));
+        transform: translateY(-58%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .falling-petals {
+        display: none;
+    }
+}

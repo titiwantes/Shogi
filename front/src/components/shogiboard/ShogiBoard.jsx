@@ -30,10 +30,13 @@ import rook from '../../assets/rook.svg';
 import rookOp from '../../assets/rook-op.svg';
 
 import Tile from '../tile/Tile';
+import PlayerPlate from '../playerPlate/PlayerPlate';
 
 const startPlaces = [];
 
 const Y = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const RANKS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+const STAR_POINTS = [[3, 3], [6, 3], [3, 6], [6, 6]];
 const X = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 for (let i = 0; i< 9; i++){
@@ -104,7 +107,7 @@ export default function ShogiBoard({socket, userId, player}) {
             setGridX(tile.x)
             setGridY(tile.y)
 
-            element.style.position = 'absolute';
+            element.style.position = 'fixed';
             element.style.left = `${e.clientX - size / 2}px`
             element.style.top = `${e.clientY - size / 2}px`
             setActive(element);
@@ -132,7 +135,7 @@ export default function ShogiBoard({socket, userId, player}) {
             const {rect, size} = getGrid();
             const x = e.clientX - size / 2;
             const y = e.clientY - size / 2;
-            active.style.position = 'absolute';
+            active.style.position = 'fixed';
 
             const minX = rect.left - size * 0.15;
             const minY = rect.top - size * 0.1;
@@ -156,11 +159,11 @@ export default function ShogiBoard({socket, userId, player}) {
                 const pieces = value.map((piece) => {
                     if (piece.x == gridX && piece.y == gridY) {
 
-                        if (movement.analyse({board: boardRef,gridX: gridX, gridY: gridY, x: parseInt(x), y: parseInt(y), name: e.target.getAttribute('name')})) {
+                        if (movement.analyse({board: boardRef,gridX: gridX, gridY: gridY, x: parseInt(x), y: parseInt(y), name: active.getAttribute('name')})) {
                             if (x == piece.x && y == piece.y){
-                                e.target.style.position = 'relative';
-                                e.target.style.removeProperty('top');
-                                e.target.style.removeProperty('left');
+                                active.style.position = 'relative';
+                                active.style.removeProperty('top');
+                                active.style.removeProperty('left');
                             } else {
                                 opponent.send(userId, piece, x, y);
                                 piece.x = x;
@@ -168,9 +171,9 @@ export default function ShogiBoard({socket, userId, player}) {
                                 setTurn(0);
                             }
                         } else {
-                            e.target.style.position = 'relative';
-                            e.target.style.removeProperty('top');
-                            e.target.style.removeProperty('left');
+                            active.style.position = 'relative';
+                            active.style.removeProperty('top');
+                            active.style.removeProperty('left');
                         }
                     }
                     return piece;
@@ -202,15 +205,28 @@ export default function ShogiBoard({socket, userId, player}) {
             />)
         }
     }
-    return <div 
+    const files = player == 2 ? X : [...X].reverse();
+    const ranks = player == 2 ? [...RANKS].reverse() : RANKS;
+
+    return <div
+                className="game-layout"
                 onMouseDown={e => grab(e)}
                 onMouseUp={e => dropPiece(e)}
                 onClick={e => selectPiece(e)}
                 onMouseMove={e => {movePiece(e)}}
                 ref={boardRef}
             >
-                <span>{turn ? 'A vous de jouer' : "A l'adversaire de jouer"}</span>
-                <div className="board" ref={gridRef}>{board}</div>
+                <PlayerPlate className="game-opponent" name="Opponent" piece={kingOp} first={player == 2} active={!turn} status="Playing" />
 
+                <div className="board-frame">
+                    <div className="board-files" aria-hidden="true">{files.map(f => <span key={f}>{f}</span>)}</div>
+                    <div className="board-ranks" aria-hidden="true">{ranks.map(r => <span key={r}>{r}</span>)}</div>
+                    <div className={'board' + (turn ? ' can-play' : '')} ref={gridRef}>
+                        {board}
+                        {STAR_POINTS.map(([x, y]) => <i key={x + '-' + y} className="star-point" style={{'--x': x, '--y': y}} />)}
+                    </div>
+                </div>
+
+                <PlayerPlate className="game-you" name="You" piece={king} first={player != 2} active={!!turn} status="Your turn" />
             </div>
 }
