@@ -27,7 +27,7 @@ const HomePage = ({socket}) => {
 
 
     useEffect(() => {
-       return () => { socket.on('sessions state', (sessionList) => {
+        const onSessionsState = (sessionList) => {
             let tmp = []
             sessionList.map(session => {
                 const id = session.split(':')[1];
@@ -45,11 +45,19 @@ const HomePage = ({socket}) => {
                         </Link>)
             })
             setSessions(tmp);
-        })
+        }
 
-        socket.on('new session', (id) => {
+        const onNewSession = (id) => {
             history('/'+id, {state: {sessions: sessions}});
-        })
+        }
+
+        socket.on('sessions state', onSessionsState);
+        socket.on('new session', onNewSession);
+        socket.emit('get sessions');
+
+        return () => {
+            socket.off('sessions state', onSessionsState);
+            socket.off('new session', onNewSession);
         }
 
     }, []);

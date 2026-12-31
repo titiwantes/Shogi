@@ -4,11 +4,11 @@ html{
 }
 
 .board {
-    width: 900px;
-    height: 900px;
+    --tile-size: min(100px, calc((100vh - 40px) / 9), calc(100vw / 9));
 
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(9, var(--tile-size));
+    grid-template-rows: repeat(9, var(--tile-size));
     background-color: black;
 
 }

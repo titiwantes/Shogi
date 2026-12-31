@@ -13,14 +13,11 @@ export default class Opponent {
         const tab = [8, 7, 6, 5, 4, 3, 2, 1, 0];
         const x = tab[data.x];
         const y = tab[data.y]
-        console.log(data, x ,y)
-        pieces.map(piece => {
+        return pieces.map(piece => {
             if (piece.x == tab[data.piece.x] && piece.y == tab[data.piece.y]) {
-                piece.x = tab[data.x];
-                piece.y = tab[data.y]
-            } 
+                return {...piece, x, y};
+            }
+            return piece;
         })
-
-        return pieces;
     }
 }
